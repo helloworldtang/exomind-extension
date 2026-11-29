@@ -62,6 +62,8 @@
 - popup 一键存当前页：`{url, title, tags?, client_content?}` → `POST /ingest/async`
 - 登录态 SPA 兜底正文 + **站点策略层**（`src/lib/extract.js`，与服务端 crawler/parsers 同构：站点精确命中 → generic 兜底）：
   - **doubao 策略**（DOM 依据 2026-10-09 实测探测）：标题 = tab title 剥「 - 豆包」后缀（会话级标题）；正文取 `<main>`（侧栏是独立 `<nav>`）；剥免责声明「AI 生成可能有误/请核实」、建议卡片「生成研究报告:…」、消息间时间戳
+  - **deepseek 策略**（DOM 依据 2026-11-28 实测探测，虚拟列表两轮实测）：标题 = tab title 剥「 - DeepSeek」后缀（新会话页是反序「DeepSeek - 探索未至之境」，品牌前缀连标语一起进黑名单，回退首问）；正文取 `.ds-virtual-list-items`（整页无 main/nav/aside，generic 语义排除失效——侧栏历史列表会整条混入，实测实证）；**消息列表是滑动窗口虚拟化**（实测 20 屏高会话打开只挂载 4 条、滚到顶 14 条、回底卸到 13 条），background 先跑 `sweepStep` 逐屏扫掠强制挂载全部消息并逐条捕获（落页面全局，最后按文档纵坐标排序拼装、还原阅读位置；同步多注入架构——executeScript 不解包注入函数的 Promise，Chromium 40242047）；公式 KaTeX 读前换 `$TeX$` 行内式、读后还原渲染（annotation 带 TeX 源码）；DOM 级剥引用角标 `ds-markdown-cite`（泄漏成「- 知乎 - 4」碎片行）、开关按钮、一切 button；文本层剥「搜索到 N 个网页」、免责声明。已知限制：代码块无 `<pre>`（私有渲染），缩进在可见文本层丢失——与豆包同类
+  - **qianwen 策略**（DOM 依据 2026-11-28 实测探测）：tab title 恒为品牌名不含会话名，标题取**站方自动会话名**（侧栏活跃项 `data-session-id` 与 URL 会话 id 精确互锁），首问截断兜底；正文取 `message-list-content-container`；DOM 级剥联网搜索面板（与回答平级的 `message-card-*` 兄弟块、不含回答卡也不带 question 标记——问题卡同前缀，首轮验收曾误杀首问）、引用角标 `span[data-index]`、推荐追问 chip（markdown 里的 button）、代码块行号 `react-syntax-highlighter-line-number`、语言标签（代码块容器首子块）；公式同为 KaTeX，读前换 `$TeX$` 读后还原；长会话虚拟化痕迹（react-window）未实测到截断，暂不扫掠
   - **generic 兜底**：划词优先（选中 ≥50 字即只存选中内容）+ 主内容容器优先（`main/[role=main]/article`）+ 语义去噪（读 `innerText` 前临时隐藏 `nav/aside/header/footer/textarea`）+ 控件词行过滤（孤立成行的「运行/表格/复制」等）+ 尾部短行修剪（剥掉输入框工具条按钮串）+ 单换行转段落换行
   - 划词优先对所有站点生效；策略拿到的标题仅在用户没改过 popup 预填标题时替换
 - 存完即时反馈：「已存入，AI 正在整理」+ 最近存入列表（取服务端真实状态，失败条目带重试）
@@ -166,3 +168,4 @@ exomind-extension/
 | v0.3.4 | 登录态探活：token 24h 过期但 SSO 长会话还在时，popup 自动走 302 续签链免手动开页（host_permissions 加 auth.ai-as.cc）；pendingIngest 落 storage.session 防 SW 被杀丢失 |
 | v0.4.0 | 切域：API 走 exomind-api.ai-as.cn，登录/cookie/首页留 exomind.ai-as.cn（OIDC 回调固定注册 + host-only cookie，双域不可合并为一） |
 | v0.4.1 | 收口待决项②：失败可重试（提交失败重发 / job 失败走 `/ingest/retry` 复用原 payload）；最近存入改取服务端真实状态，假成功不再出现 |
+| v0.4.2 | 新增 deepseek / qianwen 站点策略：两者整页无 main/nav/aside，generic 语义排除失效（DeepSeek 侧栏历史整条混入实证）；会话标题（DeepSeek 剥品牌后缀+黑名单 / 千问侧栏站方会话名按 URL id 锁定）；DeepSeek 滑动窗口虚拟化实测（打开 4 条/滚顶 14 条/回底 13 条）→ sweepStep 逐屏扫掠全量捕获（同步多注入，executeScript 不解包 Promise）；KaTeX 公式读前换 `$TeX$` 读后还原（两站实测逐符号碎行修复）；千问搜索面板/代码行号/语言标签、引用角标 DOM 级剥除；&nbsp; 归一化；划词模式标题扩展到三站；**popup 预填就地升级为策略干净标题**（ pageTitle 轻量注入，原预填是 tab 原始标题，千问恒显品牌名）。回归 23/23（4 个真实长会话/公式/代码/多轮/划词/新会话空页）+ 真插件 E2E（DeepSeek 长会话存入，9 轮全量落库 head/tail 对拍） |

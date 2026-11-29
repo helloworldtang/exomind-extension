@@ -2,6 +2,7 @@
 
 import { AUTH, authState } from "./lib/auth.js";
 import { HOME_URL, LOGIN_URL } from "./lib/config.js";
+import { pageTitle } from "./lib/extract.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -135,6 +136,20 @@ async function boot() {
   const ctx = await chrome.runtime.sendMessage({ type: "get-context" });
   if (ctx?.url) els.title.placeholder = ctx.title || "网页标题";
   els.title.value = ctx?.title || "";
+  // 站点策略的干净标题就地升级预填：千问 tab 标题是恒定品牌名（「千问-阿里
+  // AI 助手」），不升级的话 popup 里就是错的；豆包/DeepSeek 则剥掉品牌后缀。
+  // 只在用户还没改输入框时替换；注入失败（非 http 页/权限缺失）静默保留原值，
+  // 存入时 background 仍会用策略标题兜底替换，此处的升级只影响「看到的」。
+  try {
+    if (ctx?.tabId && /^https?:/i.test(ctx.url) && els.title.value === (ctx.title || "")) {
+      const [res] = await chrome.scripting.executeScript({
+        target: { tabId: ctx.tabId },
+        func: pageTitle,
+      });
+      const t = String(res?.result ?? "").trim();
+      if (t) els.title.value = t;
+    }
+  } catch {}
 
   await refreshRecent();
 }

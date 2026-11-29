@@ -8,7 +8,7 @@
 import { resolveCredential, authState, AUTH } from "./lib/auth.js";
 import { ingestAsync, retryIngest, recentIngest, ApiError } from "./lib/api.js";
 import { SESSION_COOKIE, WEB_BASE, HOME_URL, COOKIE_URL } from "./lib/config.js";
-import { pageExtractor } from "./lib/extract.js";
+import { pageExtractor, sweepStep } from "./lib/extract.js";
 
 const MENU_ID = "exomind-save-page";
 const RECENT_KEY = "recentIngests";
@@ -52,10 +52,31 @@ async function currentTab() {
 // client_content 上送，服务端抓空时才启用（trafilatura 质量优先）。
 const CLIENT_CONTENT_MAX = 30000;
 
+// DeepSeek 长会话是滑动窗口虚拟化（不滚动就只有当前窗口的消息挂在 DOM 里，
+// 直读会静默截断）。存前逐屏扫掠强制挂载全部消息，捕获落页面全局，
+// 由 pageExtractor 的 deepseek 策略读取拼装。每步间隔给虚拟列表渲染时间；
+// 步数上限兜底异常页面（260 步 × ~160ms ≈ 40s 最坏，只在超长会话出现）。
+// 短会话/非会话页 sweepStep 一轮即 done，开销一次注入可忽略。
+async function sweepDeepseek(tabId) {
+  for (let i = 0; i < 260; i++) {
+    const [res] = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: sweepStep,
+    });
+    if (res?.result?.done) break;
+    await new Promise((r) => setTimeout(r, 130));
+  }
+}
+
 async function grabClientContent(tab) {
   try {
     const target = tab ?? (await currentTab());
     if (!target?.id || !/^https?:/i.test(target.url ?? "")) return { title: "", text: "" };
+    let hostname = "";
+    try {
+      hostname = new URL(target.url).hostname;
+    } catch {}
+    if (hostname === "chat.deepseek.com") await sweepDeepseek(target.id);
     const [res] = await chrome.scripting.executeScript({
       target: { tabId: target.id },
       func: pageExtractor,
@@ -195,8 +216,8 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (msg?.type === "get-context") {
     currentTab()
-      .then((tab) => sendResponse({ url: tab?.url ?? "", title: tab?.title ?? "" }))
-      .catch(() => sendResponse({ url: "", title: "" }));
+      .then((tab) => sendResponse({ url: tab?.url ?? "", title: tab?.title ?? "", tabId: tab?.id }))
+      .catch(() => sendResponse({ url: "", title: "", tabId: null }));
     return true;
   }
   if (msg?.type === "open-login") {
