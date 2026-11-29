@@ -169,3 +169,4 @@ exomind-extension/
 | v0.4.0 | 切域：API 走 exomind-api.ai-as.cn，登录/cookie/首页留 exomind.ai-as.cn（OIDC 回调固定注册 + host-only cookie，双域不可合并为一） |
 | v0.4.1 | 收口待决项②：失败可重试（提交失败重发 / job 失败走 `/ingest/retry` 复用原 payload）；最近存入改取服务端真实状态，假成功不再出现 |
 | v0.4.2 | 新增 deepseek / qianwen 站点策略：两者整页无 main/nav/aside，generic 语义排除失效（DeepSeek 侧栏历史整条混入实证）；会话标题（DeepSeek 剥品牌后缀+黑名单 / 千问侧栏站方会话名按 URL id 锁定）；DeepSeek 滑动窗口虚拟化实测（打开 4 条/滚顶 14 条/回底 13 条）→ sweepStep 逐屏扫掠全量捕获（同步多注入，executeScript 不解包 Promise）；KaTeX 公式读前换 `$TeX$` 读后还原（两站实测逐符号碎行修复）；千问搜索面板/代码行号/语言标签、引用角标 DOM 级剥除；&nbsp; 归一化；划词模式标题扩展到三站；**popup 预填就地升级为策略干净标题**（ pageTitle 轻量注入，原预填是 tab 原始标题，千问恒显品牌名）。回归 23/23（4 个真实长会话/公式/代码/多轮/划词/新会话空页）+ 真插件 E2E（DeepSeek 长会话存入，9 轮全量落库 head/tail 对拍） |
+| v0.4.3 | R1 思考块确定性剥离（用户拍板）：`.ds-think-content` DOM 级剥除 + 「已思考（用时 X 秒）」标记行文本层剥——思考文本实测占 R1 会话正文最高 ~45%，且折叠状态导致随机进出，剥除后输出确定性化；真插件 E2E 复验 9 轮长会话 |

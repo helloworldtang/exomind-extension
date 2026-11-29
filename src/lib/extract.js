@@ -89,9 +89,12 @@ export function pageExtractor() {
   //   读后还原渲染
   // - 噪音：引用角标 ds-markdown-cite（实测泄漏成「- 知乎 - 4」碎片行）、
   //   深度思考/智能搜索开关 ds-toggle-button、一切 button（聊天 UI 的控件
-  //   从不放正文）；搜索面板头部「搜索到 N 个网页」、免责声明无稳定容器
-  //   （哈希类），走文本层过滤。代码块无 <pre>（私有渲染，缩进在可见文本层
-  //   丢失）——与豆包同类已知限制，不做结构保真
+  //   从不放正文）；R1 思考块 .ds-think-content DOM 级剥除+「已思考（用时
+  //   X 秒）」标记行文本层剥（用户拍板确定性剥离：思考文本占 R1 会话正文
+  //   最高 ~45%，且折叠状态导致随机进出，剥除后输出确定性化）；搜索面板
+  //   头部「搜索到 N 个网页」、免责声明无稳定容器（哈希类），走文本层过滤。
+  //   代码块无 <pre>（私有渲染，缩进在可见文本层丢失）——与豆包同类已知
+  //   限制，不做结构保真
   function deepseek() {
     const container = document.querySelector(".ds-virtual-list-items");
     // 新会话页没有虚拟列表（实测 vlCount=0）——无可存内容；回退 body 只会
@@ -117,6 +120,8 @@ export function pageExtractor() {
           /^搜索到\s*\d+\s*个网页$/,
           /^\d+\s*个网页$/,
           /^内容由\s*AI\s*生成，?\s*请(仔细)?甄别$/,
+          // R1 思考块头部标记（思考文本已在捕获时 DOM 级剥除）
+          /^已思考/,
         ]
       );
       delete window.__exomindCapture;
@@ -126,11 +131,12 @@ export function pageExtractor() {
     // 单窗口直读（短会话，扫掠一轮即 done 不影响）
     const math = swapMath(container);
     const text = cleanLines(
-      readText(container, ".ds-markdown-cite, button, [class*='ds-toggle-button']"),
+      readText(container, ".ds-markdown-cite, button, [class*='ds-toggle-button'], .ds-think-content"),
       [
         /^搜索到\s*\d+\s*个网页$/,
         /^\d+\s*个网页$/,
         /^内容由\s*AI\s*生成，?\s*请(仔细)?甄别$/,
+        /^已思考/,
       ]
     );
     restoreMath(math);
@@ -336,7 +342,7 @@ export function sweepStep() {
       k.textContent = `$${tex.textContent}$`;
     });
     const hidden = [];
-    m.querySelectorAll(".ds-markdown-cite, button, [class*='ds-toggle-button']").forEach((el) => {
+    m.querySelectorAll(".ds-markdown-cite, button, [class*='ds-toggle-button'], .ds-think-content").forEach((el) => {
       hidden.push([el, el.style.display]);
       el.style.display = "none";
     });
