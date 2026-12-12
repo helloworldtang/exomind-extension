@@ -1,0 +1,89 @@
+# 上架操作步骤（Chrome / Edge 两条线）
+
+> 状态（2026-12-13）：**Edge 线=当前执行路径**（免费、国内可直连）；Chrome 线=卡在缺 Google 支持的外币卡，卡解除后随时走第一步。
+>
+> 配套文件：
+> - 填表物料（照抄）：`store-listing.md`
+> - 上传包：`dist/exomind-clipper-v0.4.3.zip`（Edge 同一份 zip 原样可用；重打包命令见文末）
+> - 隐私政策（已上线）：`https://exomind.ai-as.cn/privacy`
+
+---
+
+## 〇、Edge 线（免费，先走这条）
+
+**要求已核实**：Microsoft 账户（MSA）注册 Partner Center，免费无费用；MV3 zip 直接用；logo 128×128（仓内 `icons/icon-128.png` 就是）；截图 1080×1080 正方形 PNG/JPG，1~10 张；2026-09 起 Edge 官方承诺加速审核。
+
+### 1. 注册开发者（无任何费用）
+
+1. 准备 Microsoft 账户（outlook/hotmail 都行；用现有邮箱注册也可以，`signup.live.com`）
+2. 访问 `https://partner.microsoft.com/dashboard/microsoftedge`
+3. 选 **Individual（个人）** 账户类型 → 验证邮箱 → 完成。国内网络可直连，不需要信用卡
+
+### 2. 创建新扩展
+
+1. Partner Center 左侧 **Overview → Create new extension**
+2. 上传 `dist/exomind-clipper-v0.4.3.zip`
+3. 版本说明（Notes for certification）填一句：`v0.4.3：网页剪藏工具，支持豆包/DeepSeek/千问会话正文捕获与长会话扫掠`
+
+### 3. 填表（照 `store-listing.md` 抄）
+
+| 字段 | 内容 | 来源 |
+|---|---|---|
+| 显示名称 | ExoMind 剪藏 | 物料文件第一节 |
+| 简短描述 | 看到好内容，一键存进你的知识飞轮 | 同上 |
+| 描述 | 详细描述全文 | 同上 |
+| 类别 | Productivity | — |
+| 隐私政策 URL | `https://exomind.ai-as.cn/privacy` | — |
+| 网站 | `https://exomind.ai-as.cn` | — |
+| 支持联系方式 | exomind@foxmail.com | — |
+
+### 4. 视觉素材
+
+- **Store logo**：上传 `icons/icon-128.png`（128×128，正好是 Edge 要求）
+- **截图**：1080×1080 正方形，1~3 张（popup 存入界面 / 右键菜单 / 成功反馈）。
+  截图方法：先给原始窗口截图（`⌘+Shift+4` 空格截窗口），然后把文件路径发回会话，
+  **由会话用 sips 裁成 1080×1080**（中心正方形裁切+缩放），不用手工抠图。
+  Chrome 线后续也要 1280×800 版本，同一批原始截图可两种规格一起出。
+
+### 5. 提交
+
+- Submission options：Visibility=Public，Markets=全部，免费
+- **Submit** → 状态 `In review`，预计数小时~数天
+- 过审后商店链接可分享；发新版 = bump `manifest.json` version → 重打 zip → Create new submission
+
+---
+
+## 一、Chrome 线（等外币卡就绪后走）
+
+**卡点（2026-12-13）**：注册要经 Google Payments 一次性交 $5，需要一张国际信用卡
+（Visa/Mastercard，国内银联单标卡不行）。**解法不难**：任一银行的人民币/美元双币或
+全币种 Visa/Mastercard 信用卡都可以，办一张即可解锁。其余前置照旧：
+
+1. **代理**：`chrome.google.com` 与 `pay.google.com` 全程国际网络
+2. **Google 账号两步验证**：myaccount.google.com → 安全性 → 两步验证（没开会被结账拦）
+3. 访问 `https://chrome.google.com/webstore/devconsole` → 同意协议 → Pay Registration Fee（$5 一次性，终身）
+4. **New item** 上传 zip → 权限声明按物料文件第二节逐权限填
+5. Store listing 标签照物料文件抄 + 截图 1280×800（1~3 张）
+6. Privacy 标签：单用途声明+权限理由+勾 Website content（其余不勾）+ 隐私政策 URL 填同域地址
+7. Distribution：Public / 全地区 / 免费
+8. **Submit for review** → 数小时~数天
+
+若注册时再弹手机号验证（10-27 卡过的那个）：换浏览器/换代理节点重试，还不行换账号比硬试快。
+
+---
+
+## 附：重打包命令（发新版时）
+
+```bash
+cd /Users/tangcheng/workspace/github/exomind/exomind-extension
+# 1. 改 manifest.json 的 version（同一版本号不能重复上传）
+# 2. 重打 zip
+rm -f dist/exomind-clipper-v<X.Y.Z>.zip
+zip -qr dist/exomind-clipper-v<X.Y.Z>.zip manifest.json src icons -x "*.DS_Store"
+```
+
+---
+
+**参考**：[CWS 开发者注册](https://developer.chrome.com/docs/webstore/register) ·
+[Edge 发布指南](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension) ·
+[Edge 开发者政策](https://learn.microsoft.com/en-us/legal/microsoft-edge/extensions/developer-policies)
