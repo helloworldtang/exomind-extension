@@ -50,15 +50,12 @@
 - 用途：不用于出售、不用于与无关第三方共享、不用于无关用途
 - ⚠️ 勾选 Website content 后**必须填隐私政策 URL** → 见下方硬前置
 
-## 三、硬前置：公开隐私政策页 ⬜
+## 三、硬前置：公开隐私政策页 ✅（2026-12-12 已上线）
 
-插件传输网页正文，CWS 强制要求一个**公网可访问**（不带登录墙）的隐私政策页。
-当前 `https://exomind.ai-as.cn/privacy` 返回 401（被 auth 拦截），需要：
+**URL：`https://exomind.ai-as.cn/privacy`**（公网 200 实测，无登录墙）
 
-1. 服务端把 `/privacy` 加入免鉴权白名单（或在 exomind.ai-as.cn 下挂一个静态页）
-2. 内容要点：插件是什么、传输什么数据（网页正文 + 登录 token）到哪（用户自己的 ExoMind 账号）、不收集什么、不出售数据、联系方式
-
-建议 URL：`https://exomind.ai-as.cn/privacy`（与插件同域，审核观感好）
+- 服务端落地：`myExoMindManager` 仓 `/privacy` 路由 + 静态页，commit `b1d9cac`（本地）
+- 坑：公开路由要**三处**登记（query.py 白名单 / nginx 匿名早拒 map / 护栏测试），漏第三处会在 nginx 层被 401 且应用日志不可见——本次实测踩中并已补齐，护栏测试已改为自动锁 `_PUBLIC_UI_PATHS`
 
 ## 四、分发设置（Distribution 标签）
 
