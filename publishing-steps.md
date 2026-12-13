@@ -41,11 +41,12 @@
 
 **Edge 表单实测规格**：截图 1280×800 或 640×400（≤6 张）；Small promotional tile 精确 440×280；
 Large promotional tile 1400×560（可选）；Store logo ≥128×128 方形。~~1080×1080~~ 为过时资料，作废。
+Chrome 商店同规格（1280×800），同一套图两商店通用。
 
-- **Store logo**：`icons/icon-128.png`
-- **截图 ✅**：`dist/shots/chrome-场景A-repo页-1280x800.png` / `chrome-场景B-exomind首页-1280x800.png`
-  （两商店同规格通用；`edge-*-1080x1080.png` 已弃用留档）
-- **Small promo tile ✅**：`dist/shots/promo-small-440x280.png`（PIL 生成，品牌蓝+图标+卖点）
+`dist/shots/` 最终三件（用不到的已删）：
+- **截图**：`screenshot-1280x800-场景A-repo页.png` / `screenshot-1280x800-场景B-exomind首页.png`
+- **Small promo tile**：`promo-small-440x280.png`（PIL 生成，品牌蓝+图标+卖点）
+- Store logo 用仓内 `icons/icon-128.png`
 - 制作法：ego-lite 带 `--load-extension` 启动（独立 profile）→ playwright-core 过 CDP 注入 API key →
   popup.html 实拍（**「最近存入」已替换为中性示例条目，个人数据不外泄**）→ PIL 圆角投影合成
 
