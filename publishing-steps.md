@@ -13,7 +13,7 @@
 
 ## 〇、Edge 线（免费，先走这条）
 
-**要求已核实**：Microsoft 账户（MSA）注册 Partner Center，免费无费用；MV3 zip 直接用；logo 128×128（仓内 `icons/icon-128.png` 就是）；截图 1080×1080 正方形 PNG/JPG，1~10 张；2026-09 起 Edge 官方承诺加速审核。
+**要求已核实**：Microsoft 账户（MSA）注册 Partner Center，免费无费用；MV3 zip 直接用；logo 128×128（仓内 `icons/icon-128.png` 就是）；截图规格见第 4 节表单实测；2026-09 起 Edge 官方承诺加速审核。
 
 ### 1. 注册开发者（无任何费用）
 
