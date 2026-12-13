@@ -37,15 +37,17 @@
 | 网站 | `https://exomind.ai-as.cn` | — |
 | 支持联系方式 | exomind@foxmail.com | — |
 
-### 4. 视觉素材
+### 4. 视觉素材（⚠️ 规格以 Partner Center 表单实测为准，2026-12-13）
 
-- **Store logo**：上传 `icons/icon-128.png`（128×128，正好是 Edge 要求）
-- **截图 ✅（2026-12-13 已产出，ego-lite 自动实拍+脱敏+合成）**：`dist/shots/`
-  - `edge-场景A-repo页-1080x1080.png` / `edge-场景B-exomind首页-1080x1080.png` —— Edge 用（1080×1080）
-  - `chrome-场景A-repo页-1280x800.png` / `chrome-场景B-exomind首页-1280x800.png` —— Chrome 用（1280×800）
-  - 制作法：ego-lite 带 `--load-extension` 启动（独立 profile）→ CDP 注入 API key →
-    popup.html 实拍（**「最近存入」已替换为中性示例条目，个人数据不外泄**）→ PIL 圆角投影合成
-  - 如需第三张（右键菜单场景）：OS 原生菜单无法程序化截，需手工 `⌘+Shift+4` 截后交给会话裁切
+**Edge 表单实测规格**：截图 1280×800 或 640×400（≤6 张）；Small promotional tile 精确 440×280；
+Large promotional tile 1400×560（可选）；Store logo ≥128×128 方形。~~1080×1080~~ 为过时资料，作废。
+
+- **Store logo**：`icons/icon-128.png`
+- **截图 ✅**：`dist/shots/chrome-场景A-repo页-1280x800.png` / `chrome-场景B-exomind首页-1280x800.png`
+  （两商店同规格通用；`edge-*-1080x1080.png` 已弃用留档）
+- **Small promo tile ✅**：`dist/shots/promo-small-440x280.png`（PIL 生成，品牌蓝+图标+卖点）
+- 制作法：ego-lite 带 `--load-extension` 启动（独立 profile）→ playwright-core 过 CDP 注入 API key →
+  popup.html 实拍（**「最近存入」已替换为中性示例条目，个人数据不外泄**）→ PIL 圆角投影合成
 
 ### 5. 提交
 
