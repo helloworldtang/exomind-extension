@@ -1,10 +1,12 @@
 # 上架操作步骤（Chrome / Edge 两条线）
 
-> 状态（2026-12-13）：**Edge 线=当前执行路径**（免费、国内可直连）；Chrome 线=卡在缺 Google 支持的外币卡，卡解除后随时走第一步。
+> **状态（2026-12-13）：Edge 线已提交，In review**（微软口径 7 个工作日内回话）。
+> Store ID `0RDCK9H3J8HD` · Product ID `c7c460e5-db90-4fa5-82a3-dc3f102733df` · CRX ID `hfpoclimfcfnaighnoimbmkjabaggjem`。
+> Chrome 线=卡在缺 Google 支持的外币卡，办卡解锁后照第一节走（物料全部现成）。
 >
 > 配套文件：
-> - 填表物料（照抄）：`store-listing.md`
-> - 上传包：`dist/exomind-clipper-v0.4.3.zip`（Edge 同一份 zip 原样可用；重打包命令见文末）
+> - 填表物料（照抄）：`store-listing.md`（含英文审核文案第六节）
+> - 上传包：`dist/exomind-clipper-v0.4.3.zip`；素材：`dist/shots/` 三件
 > - 隐私政策（已上线）：`https://exomind.ai-as.cn/privacy`
 
 ---
@@ -92,3 +94,13 @@ zip -qr dist/exomind-clipper-v<X.Y.Z>.zip manifest.json src icons -x "*.DS_Store
 **参考**：[CWS 开发者注册](https://developer.chrome.com/docs/webstore/register) ·
 [Edge 发布指南](https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension) ·
 [Edge 开发者政策](https://learn.microsoft.com/en-us/legal/microsoft-edge/extensions/developer-policies)
+
+---
+
+## 附录：Edge 提交实测记录（2026-12-13，供 Chrome 线与后续发版参考）
+
+1. **注册循环弹回**是微软服务端已知 bug（2026-11 起批量报告，GitHub MicrosoftEdge-Extensions #905 等）——本次实际解决路径：账户设置 → 计划 → Microsoft Edge 卡片「开始」（不是从 dashboard/microsoftedge/overview 直进）。
+2. **审核说明注意事项（certification notes）只在 tester 问题选 Yes 时可填**；选 Yes 语义成立（"or any other info"=给测试指引，不含真实凭证）。
+3. 数据声明只勾 **Website content**；三项 compliance certification 全勾。
+4. 截图规格以表单实测为准（1280×800/640×400），网上旧资料（1080²）不可信。
+5. 流程顺序：Packages 上传 → Availability → Properties（Category/Website/Support/Mature 不勾）→ Privacy（单一用途+逐权限理由+Remote code No+数据声明+政策 URL+三认证）→ Store listings（名称/描述/logo/截图/promo tile/搜索词）→ Submit your extension（tester 问题+notes）→ Publish。
