@@ -68,3 +68,15 @@
 - 审核时长：此权限组合（host_permissions 仅自有域名）通常数小时~数天；`cookies` 权限有明确窄域理由，被人工复核属正常
 - 被拒常见原因：权限理由与实际行为不符、隐私政策打不开、截图缺——三样都已备齐则风险低
 - 过审后：manifest `version` 必须 bump 才能传新版（同一版本号不能重复上传）
+
+## 六、审核文案（英文版，Edge 表单实测 2026-12-13，Chrome 线复用）
+
+- **Single purpose**: Save the web page the user is viewing — its URL, title and main content — into the user's own ExoMind knowledge base with one click.
+- **cookies**: Read the login cookie of the user's own ExoMind account (exomind.ai-as.cn only) so saved pages are submitted to the user's own account without re-login. No other site's cookies are read.
+- **storage**: Store the user's local settings (e.g. the optional API key) and the short recent-submissions list shown in the popup.
+- **contextMenus**: Provide the right-click menu entry "把这个网页存进知识飞轮" as an alternative way to save the current page.
+- **activeTab**: Read the title and main text of the current tab only when the user clicks "save" or the context-menu entry, to capture the content the user wants to save.
+- **scripting**: Inject the content-extraction function into the current tab upon the user's action, to read the page's visible text (including scrolling virtualized lists on AI-chat pages) before capture.
+- **host_permissions**: All three hosts are the extension's own companion service: exomind-api.ai-as.cn receives the saved content, exomind.ai-as.cn holds the login session cookie used for authentication, auth.ai-as.cc enables silent session renewal. No third-party hosts are accessed.
+- **Remote code**: No.
+- **Data usage**: Website content only；三项 compliance certification 全勾。
